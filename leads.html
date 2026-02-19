@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Lead Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+        .box { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        button { background: #007bff; color: white; border: none; padding: 15px 30px; font-size: 16px; cursor: pointer; border-radius: 5px; margin: 5px; }
+        button:hover { background: #0056b3; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #007bff; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        h1 { color: #333; }
+        select, input { padding: 10px; margin: 5px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>📋 Simple Lead Generator</h1>
+    <p>Generate leads for Restaurants, Catering, Retail, and Tech businesses</p>
+    
+    <select id="type">
+        <option value="all">All Businesses</option>
+        <option value="restaurant">Restaurants</option>
+        <option value="catering">Catering</option>
+        <option value="retail">Retail</option>
+        <option value="tech">Tech/Startups</option>
+    </select>
+    
+    <input type="number" id="num" value="100" min="10" max="500" style="width: 80px;">
+    <label>leads</label>
+    
+    <br><br>
+    <button onclick="makeLeads()">Generate Leads</button>
+    <button onclick="downloadCSV()" style="background: #28a745;">Download CSV</button>
+</div>
+
+<div class="box">
+    <table id="myTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Business Name</th>
+                <th>Type</th>
+                <th>Contact</th>
+                <th>Job Title</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>City</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            <tr><td colspan="8" style="text-align:center;padding:40px;">Click "Generate Leads" to start</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+// Simple data
+var businesses = {
+    restaurant: ["Bella Vista Italian","Golden Dragon Chinese","Smokehouse BBQ","Ocean Catch Seafood","Taco Fiesta Mexican","Curry House Indian","Burger Joint","Sakura Sushi","Mama's Kitchen","Steakhouse Prime","Pizza Roma","Cafe Milano","Thai Spice","Pho Real Vietnamese","The Breakfast Club"],
+    catering: ["Elite Catering Co","Wedding Bells Catering","Gourmet To Go","Royal Feast Catering","BBQ Pit Masters","Sweet Dreams Bakery","Fresh & Green Catering","Party Platters Plus","Chef's Table Catering","Bistro on Wheels","Grand Buffet Catering","Coffee & Co Catering"],
+    retail: ["Urban Outfitters","Tech Gadget Store","Fresh Market","Home Comfort Furniture","Beauty Bar","Sports Zone","Pet Paradise","Book Nook","Toy Kingdom","Garden Center Pro","Auto Parts Plus","Jewelry Box"],
+    tech: ["NexGen Innovations","Green Energy Solutions","Urban Mobility Co","EdTech Revolution","HealthTrack App","FoodDelivery Pro","SmartHome Systems","CryptoVault Startup","Wearable Tech Co","AgriTech Solutions","CloudSync Pro","DataFlow Systems","AI NeuralForge","Fintech VaultPay","Cyber ShieldSec"]
+};
+
+var cities = ["New York, NY","Los Angeles, CA","Chicago, IL","Houston, TX","Phoenix, AZ","Philadelphia, PA","San Antonio, TX","San Diego, CA","Dallas, TX","San Jose, CA","Austin, TX","Jacksonville, FL","Columbus, OH","Charlotte, NC","San Francisco, CA","Indianapolis, IN","Seattle, WA","Denver, CO","Washington, DC","Boston, MA"];
+
+var firstNames = ["James","Maria","Robert","Jennifer","Michael","Linda","William","Patricia","David","Elizabeth","Richard","Susan","Joseph","Jessica","Thomas","Sarah","Charles","Karen","Christopher","Nancy"];
+
+var lastNames = ["Smith","Johnson","Williams","Brown","Jones","Garcia","Miller","Davis","Rodriguez","Martinez","Hernandez","Lopez","Gonzalez","Wilson","Anderson","Thomas","Taylor","Moore","Jackson","Martin"];
+
+var jobs = ["Owner","Manager","Director","CEO","Founder","Head of Operations","Sales Manager","Marketing Director","General Manager","Business Owner"];
+
+var myLeads = [];
+
+function random(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function makeLeads() {
+    var type = document.getElementById("type").value;
+    var num = parseInt(document.getElementById("num").value);
+    var types = type === "all" ? ["restaurant","catering","retail","tech"] : [type];
+    
+    myLeads = [];
+    var html = "";
+    
+    for(var i=0; i<num; i++) {
+        var t = random(types);
+        var business = random(businesses[t]);
+        var first = random(firstNames);
+        var last = random(lastNames);
+        var email = first.toLowerCase() + "." + last.toLowerCase() + "@" + business.toLowerCase().replace(/\s/g,'') + ".com";
+        var phone = "(" + Math.floor(Math.random()*900+100) + ") " + Math.floor(Math.random()*900+100) + "-" + Math.floor(Math.random()*9000+1000);
+        
+        myLeads.push({
+            num: i+1,
+            business: business,
+            type: t,
+            name: first + " " + last,
+            job: random(jobs),
+            email: email,
+            phone: phone,
+            city: random(cities)
+        });
+        
+        html += "<tr>";
+        html += "<td>" + (i+1) + "</td>";
+        html += "<td><b>" + business + "</b></td>";
+        html += "<td>" + t + "</td>";
+        html += "<td>" + first + " " + last + "</td>";
+        html += "<td>" + random(jobs) + "</td>";
+        html += "<td>" + email + "</td>";
+        html += "<td>" + phone + "</td>";
+        html += "<td>" + random(cities) + "</td>";
+        html += "</tr>";
+    }
+    
+    document.getElementById("tableBody").innerHTML = html;
+    alert("Generated " + num + " leads!");
+}
+
+function downloadCSV() {
+    if(myLeads.length === 0) {
+        alert("Generate leads first!");
+        return;
+    }
+    
+    var csv = "Number,Business Name,Type,Contact Name,Job Title,Email,Phone,City\n";
+    
+    for(var i=0; i<myLeads.length; i++) {
+        var l = myLeads[i];
+        csv += l.num + "," + l.business + "," + l.type + "," + l.name + "," + l.job + "," + l.email + "," + l.phone + "," + l.city + "\n";
+    }
+    
+    var blob = new Blob([csv], {type: 'text/csv'});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "my_leads.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    
+    alert("CSV downloaded!");
+}
+</script>
+
+</body>
+</html>
